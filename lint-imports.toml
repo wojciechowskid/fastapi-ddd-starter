@@ -1,0 +1,50 @@
+[importlinter]
+root_packages =
+    contexts
+    contracts
+    shared
+    config
+
+# --- Core rule: contexts never import other contexts ---
+
+[importlinter:contract:no_cross_context_imports]
+name = Contexts must not import from other contexts
+type = independence
+modules =
+    contexts
+
+# --- Domain layer purity ---
+
+[importlinter:contract:domain_independence]
+name = Domain layer must not import from application, infrastructure, ports, or config
+type = forbidden
+source_modules =
+    contexts.*.domain
+forbidden_modules =
+    contexts.*.application
+    contexts.*.infrastructure
+    contexts.*.ports
+    config
+
+# --- Application layer independence from infra and config ---
+
+[importlinter:contract:application_independence]
+name = Application layer must not import from infrastructure, ports, or config
+type = forbidden
+source_modules =
+    contexts.*.application
+forbidden_modules =
+    contexts.*.infrastructure
+    contexts.*.ports
+    config
+
+# --- Contracts purity ---
+
+[importlinter:contract:contracts_independence]
+name = Contracts must not import from contexts or config
+type = forbidden
+source_modules =
+    contracts
+forbidden_modules =
+    contexts
+    config
